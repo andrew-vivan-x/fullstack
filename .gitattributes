@@ -1,0 +1,18 @@
+# Place at the repository root.
+
+# Normalize line endings to LF
+* text=auto eol=lf
+
+# The **/ prefix makes these match inside any subfolder (e.g. backend/)
+
+# Emitted contract
+**/src/prisma/contract.json linguist-generated
+**/src/prisma/contract.d.ts linguist-generated
+
+# Compiled migration files
+**/migrations/app/*/ops.json linguist-generated
+**/migrations/app/*/migration.json linguist-generated
+
+# Contract snapshots
+**/migrations/snapshots/**/contract.json linguist-generated
+**/migrations/snapshots/**/contract.d.ts linguist-generated

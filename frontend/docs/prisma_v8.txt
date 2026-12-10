@@ -1,0 +1,63 @@
+---------- One-time first setup ----------
+
+1. Scaffold Prisma ORM files (Run only on a new project)
+--> npx prisma@latest orm init --yes --target postgres --authoring psl --write-env
+(If re-initializing an existing folder, use: npx --no-install prisma orm init --yes --confirm <folder_name> --target postgres --authoring psl --write-env)
+
+# Installs matching Prisma packages into package.json.
+# Creates prisma.config.ts, src/prisma/contract.prisma, src/prisma/db.ts, and .env (unless .env already exists).
+# NOTE: Set your actual DATABASE_URL inside .env before running step 3.
+
+2. Define models & emit the contract
+--> npx prisma contract emit
+
+# Reads src/prisma/contract.prisma (must start with `// use prisma-8`) and generates contract.json and contract.d.ts.
+# Verify contract.d.ts lists your models (an empty list means the files weren't read).
+
+3. Bootstrap the database tables from the emitted contract
+--> npx prisma db init
+
+# Connects via prisma.config.ts (DATABASE_URL), creates missing tables on an empty database,
+# signs it, and advances the local 'db' ref. Does nothing if the contract is empty or already matches.
+
+---------- END One-time first setup ----------
+
+
+---------- Everyday development workflow (with migration files) ----------
+
+1. Emit updated contract after editing .prisma files
+--> npx prisma contract emit
+
+2. Generate migration files (does not touch the database)
+--> npx prisma migration plan --name <change_name>
+
+# Writes migration files under migrations/.
+# NOTE: If you edit the generated migration.ts, run `node <migration_folder>/migration.ts` to regenerate ops.json before applying.
+
+3. Review planned SQL (optional)
+--> npx prisma migration show <timestamp>_<change_name>
+
+4. Apply pending migrations to the database
+--> npx prisma db migrate
+
+# Reads DATABASE_URL from prisma.config.ts and automatically advances the local 'db' ref (pass --advance-ref db only if passing --db or running in CI).
+
+5. Check migration history & verify database sync
+--> npx prisma migration status
+--> npx prisma db verify
+
+# Confirms the live database signature and schema match your emitted contract.
+
+---------- Quick development alternative (without migration files) ----------
+
+# Pushes contract changes directly to the database without creating migration files (for local prototyping).
+--> npx prisma contract emit
+--> npx prisma db update
+
+---------- Important rules ----------
+
+- Never use `@latest` after initial setup; always run `npx prisma ...` to use your project's locked version.
+- Never mix `db update` and tracked migrations (`migration plan` + `db migrate`) on the same database.
+- Never delete or modify already-applied migration files.
+- Always commit `migrations/`, `src/prisma/contract.prisma`, `contract.json`, and `contract.d.ts`.
+- Prisma Studio is not in the Prisma 8 CLI; run it from outside the project folder using `npx prisma@prev studio --url "$DATABASE_URL"`.

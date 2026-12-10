@@ -1,0 +1,13 @@
+// use prisma-8
+
+model Product {
+  productId   Char(10)           @id
+  productName String
+  description String             @default("")
+  images      String[]
+  price       Decimal(precision: 10, scale: 2)
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+
+  @@map("products")
+}

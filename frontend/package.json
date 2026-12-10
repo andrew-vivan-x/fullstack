@@ -1,0 +1,66 @@
+{
+  "name": "nextjs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "contract:emit": "prisma contract emit",
+    "db:init": "prisma db init",
+    "db:sign": "prisma db sign",
+    "db:plan": "prisma migration plan",
+    "db:migrate": "prisma db migrate",
+    "db:migrate:ci": "prisma db migrate --yes",
+    "db:verify": "prisma db verify",
+    "create-admin": "tsx src/app/scripts/create-admin.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
+    "@prisma/orm-family-sql": "^8.0.0-rc.28",
+    "@prisma/orm-framework": "^8.0.0-rc.28",
+    "@prisma/orm-postgres": "^8.0.0-rc.28",
+    "@prisma/orm-target-postgres": "^8.0.0-rc.28",
+    "@prisma/orm-toolchain": "^8.0.0-rc.28",
+    "@tanstack/react-query": "^5.108.4",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
+    "dotenv": "^18.0.10",
+    "jose": "^6.2.13",
+    "lucide-react": "^1.74.0",
+    "next": "16.4.5",
+    "pg": "^8.23.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-hook-form": "^7.92.0",
+    "react-hot-toast": "^2.6.1",
+    "react-icons": "^5.7.0",
+    "temporal-polyfill": "^1.0.9",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10.15.0",
+    "eslint-config-next": "^16.4.6",
+    "prisma": "^8.0.0-rc.40",
+    "tailwindcss": "^4",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.1",
+    "eslint": "$eslint",
+    "tar": "^8.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "unrs-resolver@1.12.2": true
+  }
+}

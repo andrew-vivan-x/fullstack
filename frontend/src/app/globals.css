@@ -1,0 +1,73 @@
+/* src/app/globals.css */
+@import "tailwindcss";
+
+:root {
+  /* Surfaces */
+  --background: #ffffff;
+  --surface: #f4f5f7; /* subtle panels, table headers */
+  --surface-hover: #ebecf0;
+
+  /* Text */
+  --foreground: #172b4d; /* headings and body */
+  --muted: #6b778c; /* secondary text, captions */
+
+  /* Primary: Atlassian blue */
+  --primary: #0052cc;
+  --primary-hover: #0747a6;
+  --primary-soft: #deebff; /* tinted backgrounds, selected states */
+  --primary-foreground: #ffffff;
+
+  /* Secondary: neutral gray */
+  --secondary: #42526e;
+  --secondary-hover: #344563;
+  --secondary-soft: #ebecf0;
+  --secondary-foreground: #ffffff;
+
+  /* Borders and focus */
+  --border: #dfe1e6;
+  --ring: #4c9aff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  /* Tailwind v4 defaults borders to currentColor; use the theme border instead */
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
