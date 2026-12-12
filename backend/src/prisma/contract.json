@@ -4,10 +4,6 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
-    "products": {
-      "model": "Product",
-      "namespace": "public"
-    },
     "refresh_tokens": {
       "model": "RefreshToken",
       "namespace": "public"
@@ -44,103 +40,6 @@
           }
         },
         "models": {
-          "Product": {
-            "fields": {
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "description": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "images": {
-                "many": {
-                  "elementNullable": false
-                },
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "price": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/numeric@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 10,
-                    "scale": 2
-                  }
-                }
-              },
-              "productId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sql/char@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "length": 10
-                  }
-                }
-              },
-              "productName": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              }
-            },
-            "relations": {},
-            "storage": {
-              "fields": {
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "description": {
-                  "column": "description"
-                },
-                "images": {
-                  "column": "images"
-                },
-                "price": {
-                  "column": "price"
-                },
-                "productId": {
-                  "column": "productId"
-                },
-                "productName": {
-                  "column": "productName"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "products"
-            }
-          },
           "RefreshToken": {
             "fields": {
               "createdAt": {
@@ -393,80 +292,6 @@
       "public": {
         "entries": {
           "table": {
-            "products": {
-              "checks": [
-                {
-                  "expression": "array_position(\"images\", NULL) IS NULL",
-                  "name": "products_images_elem_not_null_2f12556f",
-                  "prefix": "products_images_elem_not_null"
-                }
-              ],
-              "columns": {
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "description": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
-                "images": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
-                  "nullable": false
-                },
-                "price": {
-                  "codecId": "pg/numeric@1",
-                  "dataType": "pg/numeric",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 10,
-                    "scale": 2
-                  }
-                },
-                "productId": {
-                  "codecId": "sql/char@1",
-                  "dataType": "pg/char",
-                  "nullable": false,
-                  "typeParams": {
-                    "length": 10
-                  }
-                },
-                "productName": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "foreignKeys": [],
-              "indexes": [],
-              "primaryKey": {
-                "columns": [
-                  "productId"
-                ]
-              },
-              "uniques": []
-            },
             "refresh_tokens": {
               "columns": {
                 "created_at": {
@@ -691,47 +516,12 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b1af5156caac5a6e99ca042e2347b12af44bce5a7d1e2cee7e624b3c7cd48910"
+    "storageHash": "78d1d9eecfe186e204a1f890aacacff522ef583792d257f084d3e0a798a22a68"
   },
   "execution": {
-    "executionHash": "7a7307553935dc20773167a6578ec379aa1f7af401326f1255ab02f98bfca3c8",
+    "executionHash": "82de3bb5f534f01ec1d433a0a260dd13b41eafec6de010b4e2cabd21041c004d",
     "mutations": {
       "defaults": [
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "products",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "products",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
         {
           "onCreate": {
             "id": "timestampNow",

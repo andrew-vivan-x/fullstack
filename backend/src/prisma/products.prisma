@@ -1,13 +1,14 @@
-// use prisma-8
-
 model Product {
-  productId   Char(10)           @id
+  id          BigInt   @id @default(autoincrement())
+  publicId    Char(10) @unique
+
   productName String
-  description String             @default("")
+  description String  @default("")
   images      String[]
-  price       Decimal(precision: 10, scale: 2)
-  createdAt   temporal.CreatedAt
-  updatedAt   temporal.UpdatedAt
+  price       Decimal @db.Decimal(10, 2)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@map("products")
 }
