@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
-import { DatabaseService } from '../database/database.service.js';
+import { PrismaService } from '../database/prisma.service.js';
 
 export type UserRole = 'user' | 'admin' | 'superadmin';
 
@@ -8,14 +8,14 @@ const BCRYPT_ROUNDS = 12;
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly database: DatabaseService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   findByEmail(email: string) {
-    return this.database.orm.User.first({ email: email.trim().toLowerCase() });
+    return this.prisma.orm.User.first({ email: email.trim().toLowerCase() });
   }
 
   findById(id: string) {
-    return this.database.orm.User.first({ id });
+    return this.prisma.orm.User.first({ id });
   }
 
   hashPassword(password: string) {
@@ -34,7 +34,7 @@ export class UsersService {
     }
 
     const passwordHash = await this.hashPassword(input.password);
-    return this.database.orm.User.create({
+    return this.prisma.orm.User.create({
       email,
       passwordHash,
       role: input.role,
@@ -42,7 +42,7 @@ export class UsersService {
   }
 
   async touchLastLogin(id: string) {
-    await this.database.orm.User.where({ id }).update({
+    await this.prisma.orm.User.where({ id }).update({
       lastLoginAt: new Date(),
     });
   }

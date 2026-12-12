@@ -1,0 +1,1 @@
+psql -U postgres -c "DROP DATABASE IF EXISTS dev WITH (FORCE);" -c "CREATE DATABASE dev OWNER dev_user;" -c "GRANT ALL PRIVILEGES ON DATABASE dev TO dev_user;"

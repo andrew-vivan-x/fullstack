@@ -4,7 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { getEnv } from '../config/env.js';
-import { DatabaseService } from '../database/database.service.js';
+import { PrismaService } from '../database/prisma.service.js';
 import { UsersService, type UserRole } from '../users/users.service.js';
 import { ADMIN_ROLES, type AuthUser } from './auth.types.js';
 import { TokenService } from './token.service.js';
@@ -17,7 +17,7 @@ export class AuthService implements OnModuleInit {
   private dummyHash = '';
 
   constructor(
-    private readonly database: DatabaseService,
+    private readonly prisma: PrismaService,
     private readonly users: UsersService,
     private readonly tokens: TokenService,
   ) {}
@@ -44,7 +44,7 @@ export class AuthService implements OnModuleInit {
   /** Rotates the refresh token: the presented one is revoked and a new pair is issued. */
   async refresh(refreshToken: string) {
     const tokenHash = this.tokens.hashToken(refreshToken);
-    const stored = await this.database.orm.RefreshToken.first({ tokenHash });
+    const stored = await this.prisma.orm.RefreshToken.first({ tokenHash });
 
     if (!stored) {
       throw new UnauthorizedException('Invalid refresh token');
@@ -52,9 +52,9 @@ export class AuthService implements OnModuleInit {
 
     // A revoked token being presented again means it was probably stolen: kill every session.
     if (stored.revokedAt) {
-      await this.database.orm.RefreshToken
-        .where({ userId: stored.userId })
-        .updateAndCount({ revokedAt: new Date() });
+      await this.prisma.orm.RefreshToken.where({
+        userId: stored.userId,
+      }).updateAndCount({ revokedAt: new Date() });
       throw new UnauthorizedException('Refresh token reuse detected');
     }
 
@@ -67,32 +67,30 @@ export class AuthService implements OnModuleInit {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    await this.database.orm.RefreshToken
-      .where({ tokenHash })
-      .update({ revokedAt: new Date() });
+    await this.prisma.orm.RefreshToken.where({ tokenHash }).update({
+      revokedAt: new Date(),
+    });
 
     return this.issueSession(user);
   }
 
   /** Blacklists the current access token and revokes the given refresh token. */
   async logout(auth: AuthUser, refreshToken?: string) {
-    const alreadyRevoked = await this.database.orm.RevokedToken.first({
+    const alreadyRevoked = await this.prisma.orm.RevokedToken.first({
       jti: auth.jti,
     });
     if (!alreadyRevoked) {
-      await this.database.orm.RevokedToken.create({
+      await this.prisma.orm.RevokedToken.create({
         jti: auth.jti,
         expiresAt: new Date(auth.exp * 1000),
       });
     }
 
     if (refreshToken) {
-      await this.database.orm.RefreshToken
-        .where({
-          tokenHash: this.tokens.hashToken(refreshToken),
-          userId: auth.id,
-        })
-        .updateAndCount({ revokedAt: new Date() });
+      await this.prisma.orm.RefreshToken.where({
+        tokenHash: this.tokens.hashToken(refreshToken),
+        userId: auth.id,
+      }).updateAndCount({ revokedAt: new Date() });
     }
   }
 
@@ -100,7 +98,7 @@ export class AuthService implements OnModuleInit {
     const accessToken = await this.tokens.signAccessToken(user);
     const refresh = this.tokens.generateRefreshToken();
 
-    await this.database.orm.RefreshToken.create({
+    await this.prisma.orm.RefreshToken.create({
       userId: user.id,
       tokenHash: refresh.tokenHash,
       expiresAt: refresh.expiresAt,

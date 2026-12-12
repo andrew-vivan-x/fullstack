@@ -6,9 +6,9 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { DatabaseService } from '../database/database.service.js';
+import { PrismaService } from '../database/prisma.service.js';
+import { IS_PUBLIC_KEY } from './auth.decorators.js';
 import type { AuthUser } from './auth.types.js';
-import { IS_PUBLIC_KEY } from './decorators/public.decorator.js';
 import { TokenService } from './token.service.js';
 
 @Injectable()
@@ -16,7 +16,7 @@ export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly tokens: TokenService,
-    private readonly database: DatabaseService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -37,7 +37,9 @@ export class JwtAuthGuard implements CanActivate {
 
     const user = await this.tokens.verifyAccessToken(token);
 
-    const revoked = await this.database.orm.RevokedToken.first({ jti: user.jti });
+    const revoked = await this.prisma.orm.RevokedToken.first({
+      jti: user.jti,
+    });
     if (revoked) {
       throw new UnauthorizedException('Token has been revoked');
     }

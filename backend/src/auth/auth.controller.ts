@@ -7,10 +7,9 @@ import {
   Post,
 } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
+import { CurrentUser, Public } from './auth.decorators.js';
 import { AuthService } from './auth.service.js';
 import type { AuthUser } from './auth.types.js';
-import { CurrentUser } from './decorators/current-user.decorator.js';
-import { Public } from './decorators/public.decorator.js';
 import {
   loginSchema,
   logoutSchema,

@@ -1,5 +1,3 @@
-# Place at the repository root. Covers both the NestJS and Next.js apps.
-
 # Dependencies
 node_modules/
 .pnp
