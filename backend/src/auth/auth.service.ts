@@ -3,7 +3,6 @@ import {
   type OnModuleInit,
   UnauthorizedException,
 } from '@nestjs/common';
-import { getEnv } from '../config/env.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { UsersService, type UserRole } from '../users/users.service.js';
 import { ADMIN_ROLES, type AuthUser } from './auth.types.js';
@@ -107,7 +106,7 @@ export class AuthService implements OnModuleInit {
     return {
       accessToken,
       refreshToken: refresh.token,
-      expiresIn: getEnv().JWT_ACCESS_TTL_SECONDS,
+      expiresIn: process.env.JWT_ACCESS_TTL_SECONDS,
       user: { id: user.id, email: user.email, role: user.role },
     };
   }

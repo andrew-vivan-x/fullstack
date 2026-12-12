@@ -1,15 +1,16 @@
-import 'dotenv/config'; // must stay first so env is loaded before the db client is imported
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { getEnv } from './config/env.js';
 
 async function bootstrap() {
-  const env = getEnv(); // fails fast on missing/invalid env vars
   const app = await NestFactory.create(AppModule);
 
-  app.enableCors({ origin: env.FRONTEND_URL, credentials: true });
+  app.enableCors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    credentials: true,
+  });
   app.enableShutdownHooks();
 
-  await app.listen(env.PORT);
+  await app.listen(process.env.PORT || 4000);
 }
 await bootstrap();
