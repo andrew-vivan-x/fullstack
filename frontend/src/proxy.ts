@@ -1,27 +1,24 @@
 ﻿// proxy.ts
 import { NextRequest, NextResponse } from "next/server";
-import { ACCESS_COOKIE, LOGIN_PATH, verifyAccessToken } from "@/lib/auth/jwt";
+import { LOGIN_PATH } from "@/auth/auth.constants";
 
-export async function proxy(req: NextRequest) {
+/**
+ * A quick "is there a session?" redirect, not a security check: NestJS verifies
+ * every API request. An expired access token is refreshed by the axios
+ * interceptor on the first 401, so the refresh cookie is enough to get in.
+ */
+export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
-  // The login page is public. It redirects signed-in users itself, after the
-  // full session check, which avoids loops with revoked tokens.
   if (pathname === LOGIN_PATH) return NextResponse.next();
 
-  const token = req.cookies.get(ACCESS_COOKIE)?.value;
-  const session = token ? await verifyAccessToken(token) : null;
+  if (req.cookies.has("access_token") || req.cookies.has("refresh_token")) {
+    return NextResponse.next();
+  }
 
-  // Valid signature and not expired: let it through. Pages still run the
-  // full check (revocation, live role) via requireSession().
-  if (session) return NextResponse.next();
-
-  // Missing or expired access token. The refresh cookie is scoped to /api/auth,
-  // so it is invisible here: let the refresh route decide. It sets new cookies
-  // and returns to this page, or sends the visitor to the login page.
-  const refresh = new URL("/api/auth/refresh", req.url);
-  refresh.searchParams.set("next", pathname + search);
-  return NextResponse.redirect(refresh);
+  const login = new URL(LOGIN_PATH, req.url);
+  login.searchParams.set("next", pathname + search);
+  return NextResponse.redirect(login);
 }
 
 export const config = {

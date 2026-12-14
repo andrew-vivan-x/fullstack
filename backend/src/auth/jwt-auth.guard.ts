@@ -32,7 +32,7 @@ export class JwtAuthGuard implements CanActivate {
 
     const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
     if (scheme !== 'Bearer' || !token) {
-      throw new UnauthorizedException('Missing bearer token');
+      throw new UnauthorizedException('Not signed in');
     }
 
     const user = await this.tokens.verifyAccessToken(token);

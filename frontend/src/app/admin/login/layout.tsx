@@ -1,14 +1,34 @@
 // src/app/admin/login/layout.tsx
-import { redirect } from "next/navigation";
-import { HOME_PATH } from "@/lib/auth/jwt";
-import { getSession } from "@/lib/auth/session";
+"use client";
 
-export default async function LoginLayout({
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { restoreSession } from "@/auth";
+import { HOME_PATH } from "@/auth/auth.constants";
+
+export default function LoginLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // Full check (revocation + live role), so a stale cookie can't loop with the proxy
-  if (await getSession()) redirect(HOME_PATH);
+  const router = useRouter();
+
+  // Already signed in (valid refresh cookie)? Skip the form. Nest only issues sessions to admin roles.
+  useEffect(() => {
+    let active = true;
+
+    restoreSession()
+      .then((user) => {
+        if (active && user) router.replace(HOME_PATH);
+      })
+      .catch(() => {
+        // Backend unreachable: show the form, login will surface the error.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   return <>{children}</>;
 }

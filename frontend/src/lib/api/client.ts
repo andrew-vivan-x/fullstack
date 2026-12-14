@@ -1,35 +1,65 @@
 // src/lib/api/client.ts (browser)
-// Calls go to Next.js, which adds the access token from the httpOnly cookie and
-// forwards them to Nest. On a 401 the session is refreshed once, then retried.
+// Calls go straight to Nest. The access token lives in memory and is sent as a Bearer header.
+// The refresh token is an httpOnly cookie set by Nest. On a 401 the session is refreshed once, then retried.
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
-import { LOGIN_PATH } from "@/lib/auth/jwt";
+import type { Session } from "@/auth/auth.types";
+import { LOGIN_PATH } from "@/auth/auth.constants";
 import { toApiError } from "./error-handler";
+
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api").replace(
+  /\/+$/,
+  "",
+);
+
+/** Never persisted: lost on reload, restored through the refresh cookie. */
+let accessToken: string | null = null;
+
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+}
+
+export function hasAccessToken() {
+  return accessToken !== null;
+}
 
 // No default Content-Type: axios sets JSON or multipart (file uploads) itself.
 const api = axios.create({
-  baseURL: "/api/backend",
+  baseURL: API_URL,
   timeout: 15_000,
+  withCredentials: true,
   transitional: { clarifyTimeoutError: true },
 });
 
-/** For /api/auth/* only. No interceptors, so a 401 here never triggers a refresh. */
+/** For /auth/login and /auth/refresh only. No interceptors, so a 401 here never triggers a refresh. */
 export const authClient = axios.create({
-  baseURL: "/api/auth",
+  baseURL: API_URL,
   timeout: 10_000,
+  withCredentials: true,
   transitional: { clarifyTimeoutError: true },
 });
 
-let refreshing: Promise<void> | null = null;
+api.interceptors.request.use((config) => {
+  if (accessToken) config.headers.set("Authorization", `Bearer ${accessToken}`);
+  return config;
+});
 
-/** One refresh at a time: shared within a tab, and queued across tabs. */
-function refreshSession(): Promise<void> {
+let refreshing: Promise<Session> | null = null;
+
+/** One refresh at a time: shared within a tab, and queued across tabs. Stores the new access token. */
+export function refreshSession(): Promise<Session> {
   refreshing ??= (async () => {
     const run = async () => {
-      await authClient.post("/refresh");
+      try {
+        const { data } = await authClient.post<Session>("/auth/refresh");
+        accessToken = data.accessToken;
+        return data;
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) accessToken = null;
+        throw error;
+      }
     };
     // Two refreshes with the same token would trip the backend's reuse detection.
-    if (navigator.locks) await navigator.locks.request("auth-refresh", run);
-    else await run();
+    return navigator.locks ? navigator.locks.request("auth-refresh", run) : run();
   })().finally(() => {
     refreshing = null;
   });
@@ -60,6 +90,7 @@ api.interceptors.response.use(
       return Promise.reject(apiError);
     }
 
+    // The request interceptor attaches the new token on the retry.
     return api(original);
   },
 );

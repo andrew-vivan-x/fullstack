@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
 
+/** NestJS base URL, including the /api prefix. Trailing slashes are stripped. */
+const backendUrl = (process.env.BACKEND_URL || "http://localhost:4000/api").replace(/\/+$/, "");
+
 /** Read a comma-separated env var into a clean string array. */
 function list(name: string): string[] {
   return (process.env[name] ?? "")
@@ -41,9 +44,6 @@ const remotePatterns: RemotePattern[] = [
   ...list("IMAGE_REMOTE_URLS").map(toRemotePattern),
 ];
 
-// Optional single-origin CORS for Next's own /api routes
-const corsOrigin = process.env.CORS_ALLOWED_ORIGIN;
-
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -71,28 +71,14 @@ const nextConfig: NextConfig = {
     dangerouslyAllowLocalIP: process.env.IMAGES_ALLOW_LOCAL_IP === "true",
   },
 
+  // The browser calls /api/* on this origin and Next forwards it to NestJS,
+  // so auth cookies work without CORS.
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${backendUrl}/:path*` }];
+  },
+
   async headers() {
-    const headers = [
-      { source: "/:path*", headers: securityHeaders },
-    ];
-
-    if (corsOrigin) {
-      headers.push({
-        source: "/api/:path*",
-        headers: [
-          { key: "Access-Control-Allow-Credentials", value: "true" },
-          { key: "Access-Control-Allow-Origin", value: corsOrigin },
-          { key: "Access-Control-Allow-Methods", value: "GET,POST,PUT,PATCH,DELETE,OPTIONS" },
-          {
-            key: "Access-Control-Allow-Headers",
-            value: "Authorization, Content-Type, Accept, X-CSRF-Token, X-Requested-With",
-          },
-          { key: "Vary", value: "Origin" },
-        ],
-      });
-    }
-
-    return headers;
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
 

@@ -1,25 +1,45 @@
-// src/app/admin/dashboard/layout.tsx
+"use client";
+
 import DashboardHeader from "@/dashboard/layout/DashboardHeader";
 import DashboardSidebar from "@/dashboard/layout/DashboardSidebar";
-import { requireSession } from "@/lib/auth/session";
+import { SessionProvider, useSession } from "@/auth";
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // proxy.ts already handles expired tokens with the right return path, so this
-  // only fails for revoked or demoted accounts, which end up at the login page.
-  const session = await requireSession("/admin/dashboard");
+  const { user, error, isLoading } = useSession();
+
+  if (isLoading) {
+    return (
+      <div className="grid min-h-screen place-items-center text-sm text-gray-600">
+        Loading…
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="grid min-h-screen place-items-center px-4 text-center text-sm text-red-700">
+        {error}
+      </div>
+    );
+  }
+
+  // Signed out: useSession is already redirecting to login.
+  if (!user) return null;
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader email={session.email} role={session.role} />
-      <div className="flex flex-1 flex-col md:flex-row">
-        <DashboardSidebar />
-        {/* No padding here: DashboardPageLayout owns page spacing */}
-        <main className="min-w-0 flex-1">{children}</main>
+    <SessionProvider user={user}>
+      <div className="flex min-h-screen flex-col">
+        <DashboardHeader email={user.email} role={user.role} />
+        <div className="flex flex-1 flex-col md:flex-row">
+          <DashboardSidebar />
+          {/* No padding here: DashboardPageLayout owns page spacing */}
+          <main className="min-w-0 flex-1">{children}</main>
+        </div>
       </div>
-    </div>
+    </SessionProvider>
   );
 }

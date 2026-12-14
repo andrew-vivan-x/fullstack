@@ -106,7 +106,7 @@ export class AuthService implements OnModuleInit {
     return {
       accessToken,
       refreshToken: refresh.token,
-      expiresIn: process.env.JWT_ACCESS_TTL_SECONDS,
+      expiresIn: Number(process.env.JWT_ACCESS_TTL_SECONDS) || 900,
       user: { id: user.id, email: user.email, role: user.role },
     };
   }

@@ -5,19 +5,21 @@ import {
   HttpCode,
   NotFoundException,
   Post,
+  Req,
+  Res,
+  UnauthorizedException,
 } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { UsersService } from '../users/users.service.js';
 import { CurrentUser, Public } from './auth.decorators.js';
+import {
+  clearRefreshCookie,
+  REFRESH_COOKIE,
+  setRefreshCookie,
+} from './auth.cookies.js';
 import { AuthService } from './auth.service.js';
 import type { AuthUser } from './auth.types.js';
-import {
-  loginSchema,
-  logoutSchema,
-  refreshSchema,
-  type LoginDto,
-  type LogoutDto,
-  type RefreshDto,
-} from './dto/auth.schemas.js';
+import { loginSchema, type LoginDto } from './dto/auth.schemas.js';
 import { ZodValidationPipe } from './zod-validation.pipe.js';
 
 @Controller('auth')
@@ -30,24 +32,52 @@ export class AuthController {
   @Public()
   @Post('login')
   @HttpCode(200)
-  login(@Body(new ZodValidationPipe(loginSchema)) body: LoginDto) {
-    return this.auth.login(body.email, body.password);
+  async login(
+    @Body(new ZodValidationPipe(loginSchema)) body: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const session = await this.auth.login(body.email, body.password);
+    setRefreshCookie(res, session.refreshToken);
+    return {
+      accessToken: session.accessToken,
+      expiresIn: session.expiresIn,
+      user: session.user,
+    };
   }
 
+  /** Also used on page load: the client has no access token in memory yet, only the refresh cookie. */
   @Public()
   @Post('refresh')
   @HttpCode(200)
-  refresh(@Body(new ZodValidationPipe(refreshSchema)) body: RefreshDto) {
-    return this.auth.refresh(body.refreshToken);
+  async refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const token: string | undefined = req.cookies?.[REFRESH_COOKIE];
+    try {
+      if (!token) throw new UnauthorizedException('Session expired');
+      const session = await this.auth.refresh(token);
+      setRefreshCookie(res, session.refreshToken);
+      return {
+        accessToken: session.accessToken,
+        expiresIn: session.expiresIn,
+        user: session.user,
+      };
+    } catch (error) {
+      if (error instanceof UnauthorizedException) clearRefreshCookie(res);
+      throw error;
+    }
   }
 
   @Post('logout')
   @HttpCode(204)
   async logout(
     @CurrentUser() user: AuthUser,
-    @Body(new ZodValidationPipe(logoutSchema)) body: LogoutDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
   ) {
-    await this.auth.logout(user, body.refreshToken);
+    await this.auth.logout(user, req.cookies?.[REFRESH_COOKIE]);
+    clearRefreshCookie(res);
   }
 
   @Get('me')
