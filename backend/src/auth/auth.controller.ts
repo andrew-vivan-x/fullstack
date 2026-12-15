@@ -19,8 +19,8 @@ import {
 } from './auth.cookies.js';
 import { AuthService } from './auth.service.js';
 import type { AuthUser } from './auth.types.js';
-import { loginSchema, type LoginDto } from './dto/auth.schemas.js';
-import { ZodValidationPipe } from './zod-validation.pipe.js';
+import { loginSchema, type LoginDto } from './auth.schemas.js';
+import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 
 @Controller('auth')
 export class AuthController {

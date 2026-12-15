@@ -1,4 +1,4 @@
-// src/lib/api/index.ts : browser code imports from "@/lib/api". Auth lives in "@/auth".
+// src/lib/api/index.ts
 export { default, authClient } from "./client";
 export {
   ApiError,

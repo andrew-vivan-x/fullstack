@@ -2,9 +2,6 @@ import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
 
-/** NestJS base URL, including the /api prefix. Trailing slashes are stripped. */
-const backendUrl = (process.env.BACKEND_URL || "http://localhost:4000/api").replace(/\/+$/, "");
-
 /** Read a comma-separated env var into a clean string array. */
 function list(name: string): string[] {
   return (process.env[name] ?? "")
@@ -20,7 +17,7 @@ type RemotePattern = {
   pathname?: string;
 };
 
-/** Turn a full URL (e.g. http://localhost:8000/media) into an images.remotePatterns entry. */
+/** Turn a full URL (e.g. http://localhost:4000/uploads) into an images.remotePatterns entry. */
 function toRemotePattern(raw: string): RemotePattern {
   const url = new URL(raw);
   const basePath = url.pathname.replace(/\/+$/, "");
@@ -40,7 +37,7 @@ const remotePatterns: RemotePattern[] = [
     hostname: "res.cloudinary.com",
     ...(cloudName && { pathname: `/${cloudName}/**` }),
   },
-  // Any other image origins (Django media in dev, S3/CDN in prod, ...)
+  // Any other image origins (local uploads in dev, S3/CDN in prod, ...)
   ...list("IMAGE_REMOTE_URLS").map(toRemotePattern),
 ];
 
@@ -69,12 +66,6 @@ const nextConfig: NextConfig = {
     // Next 16 blocks optimizing images from local/private IPs by default.
     // Enable ONLY in development via .env.development.
     dangerouslyAllowLocalIP: process.env.IMAGES_ALLOW_LOCAL_IP === "true",
-  },
-
-  // The browser calls /api/* on this origin and Next forwards it to NestJS,
-  // so auth cookies work without CORS.
-  async rewrites() {
-    return [{ source: "/api/:path*", destination: `${backendUrl}/:path*` }];
   },
 
   async headers() {

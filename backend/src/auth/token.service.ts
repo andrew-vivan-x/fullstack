@@ -2,9 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { jwtVerify, SignJWT } from 'jose';
 import type { UserRole } from '../users/users.service.js';
-import type { AuthUser } from './auth.types.js';
-
-const ROLES: readonly string[] = ['user', 'admin', 'superadmin'];
+import { ADMIN_ROLES, type AuthUser } from './auth.types.js';
 
 @Injectable()
 export class TokenService {
@@ -43,7 +41,7 @@ export class TokenService {
         typeof exp !== 'number' ||
         typeof email !== 'string' ||
         typeof role !== 'string' ||
-        !ROLES.includes(role)
+        !ADMIN_ROLES.includes(role as UserRole)
       ) {
         throw new Error('Malformed token payload');
       }

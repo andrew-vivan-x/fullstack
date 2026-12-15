@@ -1,15 +1,9 @@
-// src/lib/api/client.ts (browser)
-// Calls go straight to Nest. The access token lives in memory and is sent as a Bearer header.
-// The refresh token is an httpOnly cookie set by Nest. On a 401 the session is refreshed once, then retried.
+// src/lib/api/client.ts
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import type { Session } from "@/auth/auth.types";
 import { LOGIN_PATH } from "@/auth/auth.constants";
+import { API_URL } from "@/lib/config";
 import { toApiError } from "./error-handler";
-
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api").replace(
-  /\/+$/,
-  "",
-);
 
 /** Never persisted: lost on reload, restored through the refresh cookie. */
 let accessToken: string | null = null;

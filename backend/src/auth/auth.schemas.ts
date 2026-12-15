@@ -1,0 +1,8 @@
+import { z } from 'zod';
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  // no password policy on login, only sane bounds
+  password: z.string().min(1).max(200),
+});
+export type LoginDto = z.infer<typeof loginSchema>;
