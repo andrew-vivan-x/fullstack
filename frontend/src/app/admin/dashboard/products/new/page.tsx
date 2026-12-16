@@ -1,15 +1,10 @@
-// src/app/admin/dashboard/products/new/page.tsx
-import { requireSession } from "@/lib/auth/session";
-import ProductForm from "@/products/admin/components/ProductForm";
-import { DashboardPageLayout } from "@/dashboard/layout/DashboardPageLayout";
+import { ProductForm } from "@/products";
 
-export default async function NewProductPage() {
-  // The return path brings an expired session back to this page
-  await requireSession("/admin/dashboard/products/new");
-
+export default function NewProductPage() {
   return (
-    <DashboardPageLayout width="2xl" title="New product">
+    <main className="mx-auto max-w-xl space-y-6 p-6">
+      <h1 className="text-2xl font-semibold">Add product</h1>
       <ProductForm />
-    </DashboardPageLayout>
+    </main>
   );
 }

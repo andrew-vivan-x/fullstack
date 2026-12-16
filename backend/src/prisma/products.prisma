@@ -1,14 +1,16 @@
+// use prisma-8
+
 model Product {
   id          BigInt   @id @default(autoincrement())
   publicId    Char(10) @unique
 
   productName String
-  description String  @default("")
+  description String   @default("")
   images      String[]
-  price       Decimal @db.Decimal(10, 2)
+  price       NumericString(10, 2)
 
   createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
 
   @@map("products")
 }
