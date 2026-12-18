@@ -10,9 +10,16 @@ async function bootstrap() {
   app.setGlobalPrefix('api'); // /auth/login -> /api/auth/login
   app.use(cookieParser());
 
+  const origins = (process.env.FRONTEND_URL ?? 'https://4v6g5pvm-3000.inc1.devtunnels.ms')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: origins, // array => matched against the request Origin
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
   app.enableShutdownHooks();
 

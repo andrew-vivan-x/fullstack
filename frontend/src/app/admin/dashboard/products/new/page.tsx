@@ -1,10 +1,14 @@
-import { ProductForm } from "@/products";
+import { DashboardPageLayout } from "@/dashboard/layout/DashboardPageLayout";
+import { ProductForm } from "@/products/components/ProductForm";
 
 export default function NewProductPage() {
   return (
-    <main className="mx-auto max-w-xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Add product</h1>
+    <DashboardPageLayout
+      title="Add product"
+      back={{ href: "/admin/dashboard/products", label: "← Back to products" }}
+      width="2xl"
+    >
       <ProductForm />
-    </main>
+    </DashboardPageLayout>
   );
 }

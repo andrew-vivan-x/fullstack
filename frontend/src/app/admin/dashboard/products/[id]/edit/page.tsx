@@ -1,11 +1,20 @@
-import { EditProduct } from "@/products";
+import { DashboardPageLayout } from "@/dashboard/layout/DashboardPageLayout";
+import { EditProduct } from "@/products/components/EditProduct";
 
-export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditProductPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
+
   return (
-    <main className="mx-auto max-w-xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Edit product</h1>
+    <DashboardPageLayout
+      title="Edit product"
+      back={{ href: "/admin/dashboard/products", label: "← Back to products" }}
+      width="2xl"
+    >
       <EditProduct id={id} />
-    </main>
+    </DashboardPageLayout>
   );
 }

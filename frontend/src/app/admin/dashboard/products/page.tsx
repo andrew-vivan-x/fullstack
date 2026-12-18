@@ -1,10 +1,15 @@
-import { ProductList } from "@/products";
+import Link from "next/link";
+import { DashboardPageLayout } from "@/dashboard/layout/DashboardPageLayout";
+import { ProductList } from "@/products/components/ProductList";
 
 export default function ProductsPage() {
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Products</h1>
+    <DashboardPageLayout
+      title="Products"
+      subtitle="Manage the products in your catalogue."
+      width="6xl"
+    >
       <ProductList />
-    </main>
+    </DashboardPageLayout>
   );
 }
